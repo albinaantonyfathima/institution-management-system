@@ -13,7 +13,7 @@ function formatValue(fieldName, value) {
   return String(value)
 }
 
-function RecordManager({ title, subtitle, endpoint, fields, displayFields }) {
+function RecordManager({ title, subtitle, endpoint, fields, displayFields, resumeColumn, resumeRenderer }) {
   const [records, setRecords] = useState([])
   const [loadingList, setLoadingList] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -119,6 +119,7 @@ function RecordManager({ title, subtitle, endpoint, fields, displayFields }) {
                     return <th key={fieldName}>{field?.label || fieldName}</th>
                   })}
                   <th>Actions</th>
+                  {resumeColumn && <th>Resume</th>}
                 </tr>
               </thead>
               <tbody>
@@ -137,6 +138,7 @@ function RecordManager({ title, subtitle, endpoint, fields, displayFields }) {
                         </button>
                       </div>
                     </td>
+                    {resumeColumn && <td>{resumeRenderer(record)}</td>}
                   </tr>
                 ))}
               </tbody>

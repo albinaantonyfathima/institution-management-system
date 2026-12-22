@@ -119,6 +119,16 @@ td { color: #334155; font-size: 14px; }
 .delete-button { border: 1px solid #fecaca; padding: 6px 9px; color: #b91c1c; background: #fff1f2; }
 .loading-state, .empty-state { padding: 30px; text-align: center; color: #64748b; }
 
+.resume-upload { min-width: 220px; display: flex; flex-direction: column; gap: 8px; white-space: normal; }
+.resume-upload .status-message { margin-bottom: 2px; }
+.resume-status { display: flex; flex-direction: column; gap: 3px; }
+.resume-status strong { color: #166534; }
+.resume-status span, .selected-file-name, .resume-empty, .resume-not-owned { color: #64748b; font-size: 13px; }
+.resume-actions { display: flex; align-items: center; gap: 8px; }
+.resume-actions a { color: #3157d5; font-weight: 700; text-decoration: none; }
+.resume-file-label input { max-width: 210px; }
+.resume-upload-button { margin-top: 0; padding: 8px 10px; }
+
 .auth-page {
   min-height: 100vh;
   display: grid;

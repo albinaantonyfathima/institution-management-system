@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Student from '../models/Student.js';
 
 const COOKIE_NAME = 'token';
 const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000;
@@ -63,6 +64,10 @@ export const register = async (req, res) => {
       password: passwordHash,
       role: 'user'
     });
+    await Student.updateOne(
+      { email: normalizedEmail },
+      { $set: { userId: user._id } }
+    );
 
     const token = createToken(user);
     res.cookie(COOKIE_NAME, token, getCookieOptions());
@@ -98,6 +103,11 @@ export const login = async (req, res) => {
     if (!passwordMatches) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
+
+    await Student.updateOne(
+      { email: user.email },
+      { $set: { userId: user._id } }
+    );
 
     const token = createToken(user);
     res.cookie(COOKIE_NAME, token, getCookieOptions());

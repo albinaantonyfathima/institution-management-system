@@ -10,6 +10,7 @@ import parentRouter from './Router/parentRouter.js';
 import staffRouter from './Router/staffRouter.js';
 import studentRouter from './Router/studentRouter.js';
 import authRouter from './Router/authRouter.js';
+import resumeRouter from './Router/resumeRouter.js';
 
 dotenv.config();
 
@@ -18,9 +19,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const mongoUri = process.env.MONGODB_URL || process.env.MONGO_URI;
 
+const allowedOrigins = [
+    'http://localhost:5173',
+    process.env.CLIENT_URL
+].filter(Boolean);
+
 // Middleware
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: allowedOrigins,
     credentials: true
 }));
 
@@ -38,6 +44,7 @@ app.use('/api/department', departmentRouter);
 app.use('/api/parent', parentRouter);
 app.use('/api/staff', staffRouter);
 app.use('/api/student', studentRouter);
+app.use('/api/resume', resumeRouter);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -52,9 +59,7 @@ app.get('/health', (req, res) => {
 // Connect MongoDB and start server
 const startServer = async () => {
     if (!mongoUri) {
-        console.error(
-            'MongoDB configuration error: Set MONGODB_URL or MONGO_URI in .env'
-        );
+        console.error('MongoDB URL is missing');
         process.exit(1);
     }
 

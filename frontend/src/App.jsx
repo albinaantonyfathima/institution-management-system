@@ -6,6 +6,7 @@ import CreateForm from './components/CreateForm.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import { api } from './services/api.js'
+import ResumeUpload from './components/ResumeUpload.jsx'
 
 const departmentFields = [
   { name: 'departmentId', label: 'Department ID', type: 'text', required: true },
@@ -122,7 +123,7 @@ function App() {
 
             <main className="main-content">
               <Routes>
-                <Route path="/students" element={<RecordManager title="Student Records" subtitle="Create, view, update and delete student information" endpoint="/student" fields={studentFields} displayFields={['name', 'rollno', 'department', 'year', 'semester', 'email']} />} />
+                <Route path="/students" element={<RecordManager title="Student Records" subtitle="Create, view, update and delete student information" endpoint="/student" fields={studentFields} displayFields={['name', 'rollno', 'department', 'year', 'semester', 'email']} resumeColumn resumeRenderer={(record) => <ResumeUpload student={record} user={user} />} />} />
                 <Route path="/staff" element={<RecordManager title="Staff Records" subtitle="Manage staff profiles and department assignments" endpoint="/staff" fields={staffFields} displayFields={['name', 'staffId', 'designation', 'department', 'email', 'salary']} />} />
                 <Route path="/department" element={<CreateForm title="Add Department" subtitle="Create a new department record" endpoint="/department" fields={departmentFields} successMessage="Department created successfully." />} />
                 <Route path="/parents" element={<CreateForm title="Add Parent" subtitle="Store parent or guardian information" endpoint="/parent" fields={parentFields} successMessage="Parent information created successfully." />} />
