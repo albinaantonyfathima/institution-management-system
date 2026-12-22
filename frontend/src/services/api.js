@@ -1,5 +1,9 @@
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const SERVER_URL = import.meta.env.VITE_API_BASE_URL;
+
+export const API_BASE_URL = SERVER_URL
+  ? SERVER_URL.replace(/\/+$/, '')
+  : '/api';
 
 async function request(path, options = {}) {
   const isFormData = options.body instanceof FormData;
