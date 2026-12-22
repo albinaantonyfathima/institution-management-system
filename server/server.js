@@ -20,13 +20,25 @@ const PORT = process.env.PORT || 3000;
 const mongoUri = process.env.MONGODB_URL || process.env.MONGO_URI;
 
 const allowedOrigins = [
-    'https://6b2a514d2eb039fdc5e773d5--institution-management-system.netlify.app',
+    'http://localhost:5173',
     process.env.CLIENT_URL
 ].filter(Boolean);
 
 // Middleware
+/*
 app.use(cors({
     origin: allowedOrigins,
+    credentials: true
+}));
+*/
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
     credentials: true
 }));
 
