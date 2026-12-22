@@ -20,7 +20,7 @@ const PORT = process.env.PORT || 3000;
 const mongoUri = process.env.MONGODB_URL || process.env.MONGO_URI;
 
 const allowedOrigins = [
-    'http://localhost:5173',
+    'https://6b2a514d2eb039fdc5e773d5--institution-management-system.netlify.app',
     process.env.CLIENT_URL
 ].filter(Boolean);
 
