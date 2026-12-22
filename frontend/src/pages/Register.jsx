@@ -1,71 +1,68 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { api } from '../services/api.js'
-import StatusMessage from '../components/StatusMessage.jsx'
 
-function Register({ onLogin }) {
-  const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
-  const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState(null)
+const SERVER_URL = import.meta.env.VITE_API_URL;
 
-  const handleChange = (event) => {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
-  }
+export const API_BASE_URL = SERVER_URL
+  ? `${SERVER_URL.replace(/\/+$/, '')}/api`
+  : '/api';
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    setStatus(null)
+async function request(path, options = {}) {
+  const isFormData = options.body instanceof FormData;
 
-    if (form.password !== form.confirmPassword) {
-      setStatus({ type: 'error', message: 'Passwords do not match.' })
-      return
-    }
-    if (form.password.length < 8) {
-      setStatus({ type: 'error', message: 'Password must be at least 8 characters.' })
-      return
-    }
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    credentials: 'include',
+    headers: isFormData
+      ? (options.headers || {})
+      : {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        },
+  });
 
-    setLoading(true)
+  let data = null;
+  const text = await response.text();
+
+  if (text) {
     try {
-      const data = await api.post('/auth/register', form)
-      onLogin(data.user)
-      setStatus({ type: 'success', message: 'Registration successful.' })
-      navigate('/students')
-    } catch (error) {
-      setStatus({ type: 'error', message: error.message })
-    } finally {
-      setLoading(false)
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text };
     }
   }
 
-  return (
-    <main className="auth-page">
-      <section className="auth-card">
-        <h1>Register</h1>
-        <p>Create an account to access campus records.</p>
-        <StatusMessage type={status?.type} message={status?.message} />
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="register-name">Name</label>
-          <input id="register-name" name="name" type="text" required value={form.name} onChange={handleChange} />
+  if (!response.ok) {
+    throw new Error(
+      data?.message ||
+      data?.error ||
+      `Request failed with status ${response.status}`
+    );
+  }
 
-          <label htmlFor="register-email">Email</label>
-          <input id="register-email" name="email" type="email" required value={form.email} onChange={handleChange} />
-
-          <label htmlFor="register-password">Password</label>
-          <input id="register-password" name="password" type="password" required minLength="8" value={form.password} onChange={handleChange} />
-
-          <label htmlFor="register-confirm-password">Confirm Password</label>
-          <input id="register-confirm-password" name="confirmPassword" type="password" required minLength="8" value={form.confirmPassword} onChange={handleChange} />
-
-          <button className="primary-button" type="submit" disabled={loading}>
-            {loading ? 'Creating account...' : 'Register'}
-          </button>
-        </form>
-        <p className="auth-link">Already have an account? <Link to="/login">Login</Link></p>
-      </section>
-    </main>
-  )
+  return data;
 }
 
-export default Register
+export const api = {
+  get: (path) => request(path),
+
+  post: (path, body) =>
+    request(path, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  put: (path, body) =>
+    request(path, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
+  delete: (path) =>
+    request(path, { method: 'DELETE' }),
+
+  upload: (path, formData) =>
+    request(path, {
+      method: 'POST',
+      body: formData,
+      headers: {},
+    }),
+};
